@@ -35,11 +35,9 @@ class CreateNewUser implements CreatesNewUsers
         ], [
             // バリデーションエラーメッセージ
                 'name.required' => 'お名前を入力してください',
-                'name.string' => 'お名前は文字列で入力してください',
                 'name.max' => 'お名前は255文字以内で入力してください',
 
                 'email.required' => 'メールアドレスを入力してください',
-                'email.string' => 'メールアドレスは文字列で入力してください',
                 'email.email' => 'メールアドレスはメール形式で入力してください',
                 'email.max' => 'メールアドレスは255文字以内で入力してください',
                 'email.unique' => 'このメールアドレスはすでに登録されています',
