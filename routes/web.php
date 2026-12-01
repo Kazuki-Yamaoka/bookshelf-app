@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ReviewController;
 
 /*
@@ -32,11 +33,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/reviews/{review}', [ReviewController::class, 'store'])->name('reviews.store');
     Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
-    Route::post('/reviews/{review}/edit', fn() => 'レビュー編集画面（準備中）')->name('reviews.like');
+    Route::post('/reviews/{review}/like', [ReviewController::class, 'like'])->name('reviews.like');
 
+    Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+    Route::post('/books/{book}/favorites', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
 
-    Route::get('/favorites', fn() => 'お気に入り一覧画面（準備中）')->name('favorites.index');
-    Route::put('/favorites', fn() => 'お気に入り一覧画面（準備中）')->name('favorites.toggle');
     Route::get('/ranking', fn() => 'ランキング画面（準備中）')->name('ranking.index');
     Route::get('/reports', fn() => ' マイ読書レポート画面（準備中）')->name('reports.index');
     Route::get('/reading-plans', fn() => '読書計画一覧画面（準備中）')->name('reading-plans.index');

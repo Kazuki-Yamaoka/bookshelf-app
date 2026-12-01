@@ -7,6 +7,7 @@ use App\Models\Book;
 use App\Models\Review;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -119,5 +120,32 @@ class ReviewController extends Controller
         return redirect()
             ->route('books.show', $book)
             ->with('success', 'レビューを削除しました');
+    }
+
+    /**
+     * レビューのいいね状態をトグルする
+     *
+     * @param  Request  $request
+     * @param  Review  $review
+     * @return RedirectResponse
+     */
+    public function like(Request $request, Review $review): RedirectResponse
+    {
+        $user = $request->user();
+        $isLiked = $user->likedReviews()->where('reviews.id', $review->id)->exists();
+
+        try {
+            DB::transaction(function () use ($user, $review, $isLiked): void {
+                if ($isLiked) {
+                    $user->likedReviews()->detach($review->id);
+                } else {
+                    $user->likedReviews()->attach($review->id);
+                }
+            });
+        } catch (\Throwable) {
+            return redirect()->route('books.show', $review->book);
+        }
+
+        return redirect()->route('books.show', $review->book);
     }
 }
