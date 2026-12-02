@@ -184,7 +184,7 @@ class BookTest extends TestCase
 
     /**
      * 認証ユーザーは書籍詳細画面にアクセスでき、書籍情報・ジャンル・レビュー・お気に入り・いいねが表示される
-    
+    */
     public function test_authenticated_user_can_view_book_show_with_relations(): void
     {
         $user = User::factory()->create();
@@ -195,6 +195,7 @@ class BookTest extends TestCase
             'author' => 'テスト著者',
             'user_id' => $user->id,
         ]);
+
         $book->genres()->attach($genre->id);
 
         Favorite::factory()->create([
@@ -223,7 +224,6 @@ class BookTest extends TestCase
             ->assertSee($reviewer->name)
             ->assertSee($review->comment);
     }
-     */
 
     /**
      * 存在しない書籍IDを指定した場合、404が返る
@@ -337,8 +337,8 @@ class BookTest extends TestCase
     }
 
     /**
-     * 例外発生時に登録失敗フラッシュメッセージが表示され入力値が保持される
-     
+     *例外発生時に登録失敗フラッシュメッセージが表示され入力値が保持される
+
     public function test_book_store_shows_error_flash_and_keeps_input_on_exception(): void
     {
         $user = User::factory()->create();
@@ -369,56 +369,65 @@ class BookTest extends TestCase
     */
 
     /**
-     未認証ユーザーは編集画面アクセス時にログイン画面へリダイレクトされる
-     
+     *未認証ユーザーは編集画面アクセス時にログイン画面へリダイレクトされる
+    */
     public function test_guest_cannot_access_book_edit(): void
     {
         $book = Book::factory()->create();
 
-        $this->get(route('books.edit', $book))
-            ->assertRedirect(route('login'));
+        $response = $this->get(route('books.edit', $book));
+
+        $response->assertRedirect(route('login'));
     }
 
 
-    作成者以外のユーザーが他人の書籍を編集・更新しようとした場合、ポリシーにより拒否される
-     
+    /**
+     *作成者以外のユーザーが他人の書籍を編集・更新しようとした場合、ポリシーにより拒否される
+     */
     public function test_non_owner_cannot_edit_or_update_others_book(): void
     {
         $owner = User::factory()->create();
         $otherUser = User::factory()->create();
+        $genre = Genre::factory()->create();
         $book = Book::factory()->create(['user_id' => $owner->id]);
 
-        $this->actingAs($otherUser)
-            ->get(route('books.edit', $book))
-            ->assertForbidden();
+        $responseEdit = $this->actingAs($otherUser)
+            ->get(route('books.edit', $book));
+        
+        $responseEdit->assertForbidden();
 
-        $this->actingAs($otherUser)
+        $responseUpdate = $this->actingAs($otherUser)
             ->put(route('books.update', $book), [
                 'title' => '不正な更新タイトル',
                 'author' => $book->author,
                 'isbn' => $book->isbn,
                 'published_date' => $book->published_date,
-            ])
-            ->assertForbidden();
+                'genre_ids' => [$genre->id],
+            ]);
+
+        $responseUpdate->assertForbidden();
     }
 
-    作成者以外のユーザーが他人の書籍を削除しようとした場合、ポリシーにより拒否される
-     
+    /**
+     *作成者以外のユーザーが他人の書籍を削除しようとした場合、ポリシーにより拒否される
+    */
     public function test_non_owner_cannot_delete_others_book(): void
     {
         $owner = User::factory()->create();
         $otherUser = User::factory()->create();
         $book = Book::factory()->create(['user_id' => $owner->id]);
 
-        $this->actingAs($otherUser)
-            ->delete(route('books.destroy', $book))
-            ->assertForbidden();
+        $response = $this->actingAs($otherUser)
+            ->delete(route('books.destroy', $book));
+        
+        $response->assertForbidden();
 
         $this->assertDatabaseHas('books', ['id' => $book->id]);
     }
 
-    作成者本人が正常入力で更新すると書籍とジャンル紐付けが更新され、成功フラッシュメッセージが表示される
-     
+    /**
+     *作成者本人が正常入力で更新すると書籍とジャンル紐付けが更新され、成功フラッシュメッセージが表示される
+    
     public function test_owner_can_update_book_and_sync_genres(): void
     {
         $owner = User::factory()->create();
@@ -462,9 +471,11 @@ class BookTest extends TestCase
             'genre_id' => $oldGenre->id,
         ]);
     }
+    */
 
-    更新時にバリデーションエラーが発生した場合、エラーメッセージが表示され入力値が保持される
-     
+    /**
+     *更新時にバリデーションエラーが発生した場合、エラーメッセージが表示され入力値が保持される
+    */
     public function test_book_update_fails_with_validation_errors_and_keeps_input(): void
     {
         $owner = User::factory()->create();
@@ -489,8 +500,9 @@ class BookTest extends TestCase
         ]);
     }
 
-    作成者本人が書籍を削除すると削除され、関連レビュー・お気に入り・中間データも適切に処理される
-     
+    /**
+     *作成者本人が書籍を削除すると削除され、関連レビュー・お気に入り・中間データも適切に処理される
+    */
     public function test_owner_can_delete_book_and_related_records_are_handled(): void
     {
         $owner = User::factory()->create();
@@ -518,5 +530,4 @@ class BookTest extends TestCase
         $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
         $this->assertDatabaseMissing('favorites', ['id' => $favorite->id]);
     }
-    */
 }

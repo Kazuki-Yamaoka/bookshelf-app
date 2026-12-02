@@ -79,13 +79,14 @@ class ReviewTest extends TestCase
     {
         $review = Review::factory()->create();
 
-        $this->get(route('reviews.edit', $review))
-            ->assertRedirect(route('login'));
+        $response = $this->get(route('reviews.edit', $review));
+
+        $response->assertRedirect(route('login'));
     }
 
     /**
      * 投稿者以外のユーザーが他人のレビューを編集・更新しようとした場合、ポリシーにより拒否される
-     
+     */
     public function test_non_author_cannot_edit_or_update_others_review(): void
     {
         $author = User::factory()->create();
@@ -96,45 +97,46 @@ class ReviewTest extends TestCase
             'comment' => '元のコメント',
         ]);
 
-        $this->actingAs($otherUser)
-            ->get(route('reviews.edit', $review))
-            ->assertForbidden();
+        $responseEdit = $this->actingAs($otherUser)
+            ->get(route('reviews.edit', $review));
+        
+        $responseEdit->assertForbidden();
 
-        $this->actingAs($otherUser)
+        $responseUpdate = $this->actingAs($otherUser)
             ->put(route('reviews.update', $review), [
                 'rating' => 1,
                 'comment' => '不正な更新コメント',
-            ])
-            ->assertForbidden();
+            ]);
+            
+        $responseUpdate->assertForbidden();
 
         $this->assertDatabaseHas('reviews', [
-            'id' => $review->id,
-            'rating' => 4,
-            'comment' => '元のコメント',
-        ]);
+                'id' => $review->id,
+                'rating' => 4,
+                'comment' => '元のコメント',
+            ]);
     }
-    */
 
     /**
      * 投稿者以外のユーザーが他人のレビューを削除しようとした場合、ポリシーにより拒否される
-     
+    */
     public function test_non_author_cannot_delete_others_review(): void
     {
         $author = User::factory()->create();
         $otherUser = User::factory()->create();
         $review = Review::factory()->create(['user_id' => $author->id]);
 
-        $this->actingAs($otherUser)
-            ->delete(route('reviews.destroy', $review))
-            ->assertForbidden();
+        $response = $this->actingAs($otherUser)
+            ->delete(route('reviews.destroy', $review));
+
+        $response->assertForbidden();
 
         $this->assertDatabaseHas('reviews', ['id' => $review->id]);
     }
-    */
 
     /**
      * 投稿者本人が編集画面を開くと既存の rating / comment が初期値表示される
-     
+    */
     public function test_author_sees_existing_rating_and_comment_on_review_edit(): void
     {
         $author = User::factory()->create();
@@ -153,7 +155,6 @@ class ReviewTest extends TestCase
             ->assertSee('編集前の感想テキスト')
             ->assertSee('value="4"', false);
     }
-    */
 
     /**
      * 投稿者本人が正常入力でレビューを更新すると更新され、成功フラッシュメッセージが表示される
@@ -193,7 +194,7 @@ class ReviewTest extends TestCase
 
     /**
      * 投稿者本人がレビューを削除すると削除され、関連いいねも適切に処理される
-     
+    */
     public function test_author_can_delete_review_and_related_likes_are_handled(): void
     {
         $author = User::factory()->create();
@@ -221,5 +222,4 @@ class ReviewTest extends TestCase
             'review_id' => $review->id,
         ]);
     }
-    */
 }

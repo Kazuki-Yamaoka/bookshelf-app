@@ -23,7 +23,7 @@ class ReviewController extends Controller
      */
     public function edit(Review $review): View
     {
-        $this->authorize('update', $review);
+        $this->authorize('edit', $review);
 
         $review->load('book');
 
