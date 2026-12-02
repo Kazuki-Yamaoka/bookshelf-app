@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GenreController;
+use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReviewController;
 
 /*
@@ -45,7 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/books/{book}/favorites', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
 
-    Route::get('/ranking', fn() => 'ランキング画面（準備中）')->name('ranking.index');
+    Route::get('/ranking', [RankingController::class, 'index'])->name('ranking.index');
     Route::get('/reports', fn() => ' マイ読書レポート画面（準備中）')->name('reports.index');
     Route::get('/reading-plans', fn() => '読書計画一覧画面（準備中）')->name('reading-plans.index');
     Route::get('/notifications', fn() => '通知一覧画面（準備中）')->name('notifications.index');
