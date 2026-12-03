@@ -19,12 +19,9 @@ class Review extends Model
         'comment',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'rating' => 'integer',
-        ];
-    }
+    protected $casts = [
+        'rating' => 'integer',
+    ];
 
     public function user(): BelongsTo
     {

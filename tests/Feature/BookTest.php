@@ -43,135 +43,6 @@ class BookTest extends TestCase
     }
 
     /**
-
-    キーワード検索でタイトルまたは著者に部分一致する書籍が表示される
-    
-    public function test_books_index_can_filter_by_keyword(): void
-    {
-        $user = User::factory()->create();
-        $matchingTitle = Book::factory()->create([
-            'title' => 'リーダブルコード入門',
-            'author' => '別の著者',
-            'user_id' => $user->id,
-        ]);
-        $matchingAuthor = Book::factory()->create([
-            'title' => '別タイトル',
-            'author' => '夏目漱石',
-            'user_id' => $user->id,
-        ]);
-        $otherBook = Book::factory()->create([
-            'title' => '無関係な本',
-            'author' => '無関係な著者',
-            'user_id' => $user->id,
-        ]);
-
-        $responseByTitle = $this->actingAs($user)->get(route('books.index', ['keyword' => 'リーダブル']));
-        $responseByTitle->assertOk()
-            ->assertSee($matchingTitle->title)
-            ->assertDontSee($otherBook->title);
-
-        $responseByAuthor = $this->actingAs($user)->get(route('books.index', ['keyword' => '夏目']));
-        $responseByAuthor->assertOk()
-            ->assertSee($matchingAuthor->title)
-            ->assertDontSee($otherBook->title);
-    }
-
-    ジャンル絞り込みで選択ジャンルに紐づく書籍のみ表示される
-    
-    public function test_books_index_can_filter_by_genre(): void
-    {
-        $user = User::factory()->create();
-        $targetGenre = Genre::factory()->create(['name' => '技術書']);
-        $otherGenre = Genre::factory()->create(['name' => '小説']);
-
-        $targetBook = Book::factory()->create(['title' => '対象書籍', 'user_id' => $user->id]);
-        $targetBook->genres()->attach($targetGenre->id);
-
-        $otherBook = Book::factory()->create(['title' => '対象外書籍', 'user_id' => $user->id]);
-        $otherBook->genres()->attach($otherGenre->id);
-
-        $response = $this->actingAs($user)->get(route('books.index', ['genre_id' => $targetGenre->id]));
-
-        $response->assertOk()
-            ->assertSee($targetBook->title)
-            ->assertDontSee($otherBook->title);
-    }
-
-    並び順（latest / oldest / title / rating）が機能する
-    
-    public function test_books_index_sorting_works_for_latest_oldest_title_and_rating(): void
-    {
-        $user = User::factory()->create();
-
-        $bookA = Book::factory()->create(['title' => 'Bの本', 'user_id' => $user->id]);
-        $bookB = Book::factory()->create(['title' => 'Aの本', 'user_id' => $user->id]);
-        $bookC = Book::factory()->create(['title' => 'Cの本', 'user_id' => $user->id]);
-
-        Review::factory()->create(['book_id' => $bookA->id, 'user_id' => $user->id, 'rating' => 5]);
-        Review::factory()->create(['book_id' => $bookB->id, 'user_id' => $user->id, 'rating' => 3]);
-        Review::factory()->create(['book_id' => $bookC->id, 'user_id' => $user->id, 'rating' => 4]);
-
-        // latest
-        $this->actingAs($user)
-            ->get(route('books.index', ['sort' => 'latest']))
-            ->assertOk()
-            ->assertSeeInOrder([$bookC->title, $bookB->title, $bookA->title]);
-
-        // oldest
-        $this->actingAs($user)
-            ->get(route('books.index', ['sort' => 'oldest']))
-            ->assertOk()
-            ->assertSeeInOrder([$bookA->title, $bookB->title, $bookC->title]);
-
-        // title
-        $this->actingAs($user)
-            ->get(route('books.index', ['sort' => 'title']))
-            ->assertOk()
-            ->assertSeeInOrder([$bookB->title, $bookA->title, $bookC->title]);
-
-        // rating
-        $this->actingAs($user)
-            ->get(route('books.index', ['sort' => 'rating']))
-            ->assertOk()
-            ->assertSeeInOrder([$bookA->title, $bookC->title, $bookB->title]);
-    }
-
-    検索条件・絞り込み・並び順がページネーションに引き継がれる
-    
-    public function test_books_index_pagination_preserves_query_parameters(): void
-    {
-        $user = User::factory()->create();
-        $genre = Genre::factory()->create(['name' => 'ビジネス']);
-
-        $books = Book::factory()->count(12)->create([
-            'title' => '検索対象の本',
-            'user_id' => $user->id,
-        ]);
-        foreach ($books as $book) {
-            $book->genres()->attach($genre->id);
-        }
-
-        $query = [
-            'keyword' => '検索対象',
-            'genre_id' => $genre->id,
-            'sort' => 'latest',
-            'page' => 2,
-        ];
-
-        $response = $this->actingAs($user)->get(route('books.index', $query));
-
-        $response->assertOk()
-            ->assertViewHas('books', function ($paginator) use ($query) {
-                $page2Url = $paginator->url(2);
-
-                return str_contains($page2Url, 'keyword=' . urlencode($query['keyword']))
-                    && str_contains($page2Url, 'genre_id=' . $query['genre_id'])
-                    && str_contains($page2Url, 'sort=' . $query['sort']);
-            });
-    }
-    */
-
-    /**
      * 未認証ユーザーは書籍詳細画面にアクセスできず、ログイン画面へリダイレクトされる
      */
     public function test_guest_cannot_access_book_show(): void
@@ -258,10 +129,10 @@ class BookTest extends TestCase
             'author' => '',
             'isbn' => '',
             'published_date' => '',
-            'genre_ids' => [],
+            'genres' => [],
         ]);
 
-        $response->assertSessionHasErrors(['title', 'author', 'isbn', 'published_date', 'genre_ids']);
+        $response->assertSessionHasErrors(['title', 'author', 'isbn', 'published_date', 'genres']);
     }
 
     /**
@@ -280,7 +151,7 @@ class BookTest extends TestCase
                 'author' => 'テスト著者',
                 'isbn' => $invalidIsbn,
                 'published_date' => '2025-01-01',
-                'genre_ids' => [$genre->id],
+                'genres' => [$genre->id],
             ]);
 
             $response->assertSessionHasErrors('isbn');
@@ -303,7 +174,7 @@ class BookTest extends TestCase
             'published_date' => '2025-05-01',
             'description' => '書籍の説明文',
             'image_url' => 'https://placehold.co/200x300/e2e8f0/475569?text=1',
-            'genre_ids' => [$genre1->id, $genre2->id],
+            'genres' => [$genre1->id, $genre2->id],
         ];
 
         $response = $this->actingAs($user)->post(route('books.store'), $payload);
@@ -338,7 +209,7 @@ class BookTest extends TestCase
 
     /**
      *例外発生時に登録失敗フラッシュメッセージが表示され入力値が保持される
-
+     */
     public function test_book_store_shows_error_flash_and_keeps_input_on_exception(): void
     {
         $user = User::factory()->create();
@@ -353,7 +224,7 @@ class BookTest extends TestCase
             'author' => '例外テスト著者',
             'isbn' => '9784101010014',
             'published_date' => '2025-05-01',
-            'genre_ids' => [$genre->id],
+            'genres' => [$genre->id],
         ];
 
         $response = $this->actingAs($user)->post(route('books.store'), $payload);
@@ -366,7 +237,7 @@ class BookTest extends TestCase
             ->post(route('books.store'), $payload)
             ->assertSee('書籍の登録に失敗しました');
     }
-    */
+    
 
     /**
      *未認証ユーザーは編集画面アクセス時にログイン画面へリダイレクトされる
@@ -402,7 +273,7 @@ class BookTest extends TestCase
                 'author' => $book->author,
                 'isbn' => $book->isbn,
                 'published_date' => $book->published_date,
-                'genre_ids' => [$genre->id],
+                'genres' => [$genre->id],
             ]);
 
         $responseUpdate->assertForbidden();
@@ -426,8 +297,8 @@ class BookTest extends TestCase
     }
 
     /**
-     *作成者本人が正常入力で更新すると書籍とジャンル紐付けが更新され、成功フラッシュメッセージが表示される
-    
+     * 作成者本人が正常入力で更新すると書籍とジャンル紐付けが更新され、成功フラッシュメッセージが表示される
+     */
     public function test_owner_can_update_book_and_sync_genres(): void
     {
         $owner = User::factory()->create();
@@ -471,8 +342,7 @@ class BookTest extends TestCase
             'genre_id' => $oldGenre->id,
         ]);
     }
-    */
-
+    
     /**
      *更新時にバリデーションエラーが発生した場合、エラーメッセージが表示され入力値が保持される
     */

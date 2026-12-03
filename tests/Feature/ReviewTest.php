@@ -16,7 +16,7 @@ class ReviewTest extends TestCase
 
     /**
      * 認証ユーザーがレビューを投稿すると保存され、成功フラッシュメッセージが表示される
-     
+     */
     public function test_authenticated_user_can_store_review_and_sees_success_message(): void
     {
         $user = User::factory()->create();
@@ -43,7 +43,6 @@ class ReviewTest extends TestCase
             ->assertSee('レビューを投稿しました')
             ->assertSee('とても参考になる一冊でした');
     }
-    */
 
     /**
      * レビュー投稿で必須項目不備や評価範囲外の場合、バリデーションエラーが表示される
@@ -158,7 +157,7 @@ class ReviewTest extends TestCase
 
     /**
      * 投稿者本人が正常入力でレビューを更新すると更新され、成功フラッシュメッセージが表示される
-     
+     */
     public function test_author_can_update_review_and_sees_success_message(): void
     {
         $author = User::factory()->create();
@@ -190,7 +189,6 @@ class ReviewTest extends TestCase
             ->assertSee('レビューを更新しました')
             ->assertSee('更新後コメント');
     }
-    */
 
     /**
      * 投稿者本人がレビューを削除すると削除され、関連いいねも適切に処理される
