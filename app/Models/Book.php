@@ -22,12 +22,9 @@ class Book extends Model
         'user_id',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'published_date' => 'date',
-        ];
-    }
+    protected $casts = [
+        'published_date' => 'date',
+    ];
 
     public function user(): BelongsTo
     {

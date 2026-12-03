@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IndexBookRequest;
 use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
 use App\Models\Genre;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class BookController extends Controller
@@ -18,20 +23,112 @@ class BookController extends Controller
     /**
      * 書籍一覧画面を表示する
      *
-     * @param  Request  $request
+     * @param  IndexBookRequest  $request
      * @return View
      *
-     * @throws \Illuminate\Contracts\Container\BindingResolutionException
+     * @throws BindingResolutionException
      */
-    public function index(Request $request): View
+    public function index(IndexBookRequest $request): View
     {
-        $books = Book::query()
-            ->with('genres')
-            ->withAvg('reviews', 'rating')
-            ->latest('id')
-            ->paginate(10);
+        $validated = $request->validated();
 
-        return view('books.index', compact('books'));
+        $books = $this->buildFilteredBooksQuery($validated)
+            ->paginate(10)
+            ->withQueryString();
+
+        $genres = Genre::query()
+            ->orderBy('id')
+            ->get();
+
+        return view('books.index', compact('books', 'genres'));
+    }
+
+    /**
+     * 検索・ソート条件を適用した書籍クエリを構築する
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Book>
+     */
+    private function buildFilteredBooksQuery(array $filters): Builder
+    {
+        $query = Book::query()
+            ->with('genres')
+            ->withAvg('reviews', 'rating');
+
+        $keyword = trim((string) ($filters['keyword'] ?? ''));
+        if ($keyword !== '') {
+            $escaped = addcslashes($keyword, '%_\\');
+            $query->where(function (Builder $subQuery) use ($escaped): void {
+                $subQuery->where('title', 'like', "%{$escaped}%")
+                    ->orWhere('author', 'like', "%{$escaped}%");
+            });
+        }
+
+        if (! empty($filters['genre'])) {
+            $genreId = (int) $filters['genre'];
+            $query->whereHas('genres', function (Builder $subQuery) use ($genreId): void {
+                $subQuery->where('genres.id', $genreId);
+            });
+        }
+
+        $sort = $filters['sort'] ?? 'latest';
+
+        match ($sort) {
+            'oldest' => $query->oldest('id'),
+            'title' => $query->orderBy('title')->orderBy('id'),
+            'rating' => $query->orderByRaw('reviews_avg_rating IS NULL ASC')
+                ->orderByDesc('reviews_avg_rating')
+                ->orderByDesc('id'),
+            default => $query->latest('id'),
+        };
+
+        return $query;
+    }
+
+    /**
+     * 書籍一覧をCSVで出力する（仮実装：GET想定）
+     *
+     * @param  IndexBookRequest  $request
+     * @return StreamedResponse
+     */
+    public function csv(IndexBookRequest $request): StreamedResponse
+    {
+        $validated = $request->validated();
+        $books = $this->buildFilteredBooksQuery($validated)->get();
+
+        $fileName = 'books_' . now()->format('Ymd_His') . '.csv';
+
+        return response()->streamDownload(function () use ($books): void {
+            $handle = fopen('php://output', 'w');
+
+            if ($handle === false) {
+                return;
+            }
+
+            // Excel文字化け対策のUTF-8 BOM
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, ['ID', 'タイトル', '著者', 'ジャンル', '平均評価']);
+
+            foreach ($books as $book) {
+                $genreNames = $book->genres->pluck('name')->implode(' / ');
+                $avgRating = $book->reviews_avg_rating !== null
+                    ? number_format((float) $book->reviews_avg_rating, 1)
+                    : '';
+
+                fputcsv($handle, [
+                    $book->id,
+                    $book->title,
+                    $book->author,
+                    $genreNames,
+                    $avgRating,
+                ]);
+            }
+
+            fclose($handle);
+        }, $fileName, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     /**
@@ -72,7 +169,7 @@ class BookController extends Controller
                 'user_id' => $request->user()?->id,
             ]);
 
-            $book->genres()->sync($validated['genre_ids'] ?? []);
+            $book->genres()->sync($validated['genres'] ?? []);
 
             DB::commit();
 
@@ -86,6 +183,66 @@ class BookController extends Controller
                 ->withInput()
                 ->with('error', '書籍の登録に失敗しました');
         }
+    }
+
+    /**
+     * 13桁ISBNからGoogle Books API経由で書籍情報を取得する
+     *
+     * @param  string  $isbn
+     * @return JsonResponse
+     */
+    public function isbn(string $isbn): JsonResponse
+    {
+        $normalizedIsbn = preg_replace('/[^0-9]/', '', $isbn) ?? '';
+
+        if (! preg_match('/^\d{13}$/', $normalizedIsbn)) {
+            return response()->json([
+                'error' => 'ISBNは13桁の数字で入力してください',
+            ], 422);
+        }
+
+        try {
+            $response = Http::timeout(5)
+                ->acceptJson()
+                ->get('https://www.googleapis.com/books/v1/volumes', [
+                    'q' => 'isbn:' . $normalizedIsbn,
+                ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'error' => '外部APIとの通信に失敗しました',
+            ], 502);
+        }
+
+        if ($response->failed()) {
+            return response()->json([
+                'error' => '書籍情報の取得に失敗しました',
+            ], 502);
+        }
+
+        $firstItem = $response->json('items.0.volumeInfo');
+
+        if (! is_array($firstItem)) {
+            return response()->json([
+                'error' => '該当する書籍が見つかりませんでした',
+            ], 404);
+        }
+
+        $authors = $firstItem['authors'] ?? [];
+        $author = is_array($authors) ? implode(', ', $authors) : '';
+
+        $imageLinks = $firstItem['imageLinks'] ?? [];
+        $imageUrl = $imageLinks['thumbnail'] ?? $imageLinks['smallThumbnail'] ?? null;
+        if (is_string($imageUrl) && str_starts_with($imageUrl, 'http://')) {
+            $imageUrl = 'https://' . substr($imageUrl, 7);
+        }
+
+        return response()->json([
+            'title' => $firstItem['title'] ?? '',
+            'author' => $author,
+            'description' => $firstItem['description'] ?? '',
+            'image_url' => $imageUrl,
+            'published_date' => $firstItem['publishedDate'] ?? null,
+        ]);
     }
 
     /**
@@ -149,7 +306,7 @@ class BookController extends Controller
             'image_url' => $validated['image_url'] ?? null,
         ]);
 
-        $book->genres()->sync($validated['genre_ids'] ?? []);
+        $book->genres()->sync($validated['genres'] ?? []);
 
         return redirect()
             ->route('books.show', $book)

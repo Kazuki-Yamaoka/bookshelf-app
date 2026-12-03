@@ -32,8 +32,8 @@ class UpdateBookRequest extends FormRequest
             'published_date' => ['required', 'date'],
             'description' => ['nullable', 'string', 'max:255'],
             'image_url' => ['nullable', 'url', 'max:255'],
-            'genre_ids' => ['required', 'array', 'min:1'],
-            'genre_ids.*' => ['integer', 'exists:genres,id'],
+            'genres' => ['required', 'array', 'min:1'],
+            'genres.*' => ['integer', 'exists:genres,id'],
         ];
     }
 
