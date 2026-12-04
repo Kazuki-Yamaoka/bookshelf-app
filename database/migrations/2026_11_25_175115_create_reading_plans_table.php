@@ -15,12 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('book_id')->constrained()->cascadeOnDelete();
-            $table->date('due_date');
-            $table->enum('status', ['in_progress', 'overdue', 'completed'])->default('in_progress');
+            $table->date('target_date');
             $table->timestamp('completed_at')->nullable();
+            $table->enum('status', ['in_progress', 'overdue', 'completed'])->default('in_progress');
             $table->timestamps();
-
-            $table->unique(['user_id', 'book_id']);
         });
     }
 

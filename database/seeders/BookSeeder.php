@@ -5,15 +5,18 @@ namespace Database\Seeders;
 use App\Models\Book;
 use App\Models\Genre;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class BookSeeder extends Seeder
 {
     public function run(): void
     {
-        $owner = User::query()->first();
+        $users = User::query()->get();
         $genres = Genre::query()->pluck('id', 'name');
+
+        if ($users->isEmpty()) {
+            return;
+        }
 
         $books = [
             [
@@ -118,6 +121,8 @@ class BookSeeder extends Seeder
         ];
 
         foreach ($books as $bookData) {
+            $owner = $users->random();
+
             $attributes = Book::factory()->make([
                 'title' => $bookData['title'],
                 'author' => $bookData['author'],
@@ -125,7 +130,7 @@ class BookSeeder extends Seeder
                 'published_date' => $bookData['published_date'],
                 'description' => $bookData['description'],
                 'image_url' => "https://placehold.co/200x300/e2e8f0/475569?text={$bookData['number']}",
-                'user_id' => $owner?->id,
+                'user_id' => $owner->id,
             ])->getAttributes();
 
             $book = Book::firstOrCreate(
