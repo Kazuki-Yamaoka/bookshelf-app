@@ -5,14 +5,10 @@ namespace Database\Seeders;
 use App\Models\Book;
 use App\Models\Review;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ReviewSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $users = User::query()->get();
@@ -22,36 +18,48 @@ class ReviewSeeder extends Seeder
             return;
         }
 
-        // 11冊に2〜4件ずつ配分して合計32件にする
-        $countsPerBook = [3, 4, 3, 2, 3, 4, 3, 3, 2, 3, 2];
-
-        $comments = [
-            '読み応えがあり、日々の考え方を整理するのにとても参考になりました',
-            '具体例が多くて理解しやすく、仕事や学習にすぐ活かせる内容でした',
-            'テンポよく読めて最後まで引き込まれました。何度も読み返したい一冊です',
-            '本質的な視点が得られ、自分の課題が明確になったと感じています',
-            '少し難しそうなテーマでも丁寧に噛み砕かれていて読みやすかったです',
+        $commentsByRating = [
+            5 => [
+                '素晴らしい本でした！',
+                '人生が変わりました。',
+                '何度も読み返しています。',
+            ],
+            4 => [
+                'とても参考になりました。',
+                '読みやすくておすすめです。',
+                '期待通りの内容でした。',
+            ],
+            3 => [
+                '普通でした。',
+                '可もなく不可もなく。',
+                '期待したほどではなかった。',
+            ],
+            2 => [
+                '少し期待外れでした。',
+                '内容が薄い印象。',
+                'もう少し深掘りしてほしかった。',
+            ],
+            1 => [
+                '残念ながら合いませんでした。',
+                '期待と違いました。',
+            ],
         ];
 
-        $userIndex = 0;
-        $commentIndex = 0;
+        foreach ($books as $book) {
+            $reviewCount = rand(2, 4);
+            $selectedUsers = $users->random(min($reviewCount, $users->count()));
 
-        foreach ($books as $bookIndex => $book) {
-            $count = $countsPerBook[$bookIndex] ?? 2;
+            foreach ($selectedUsers as $reviewer) {
+                $rating = rand(1, 5);
+                $templates = $commentsByRating[$rating];
+                $comment = $templates[array_rand($templates)];
 
-            for ($i = 0; $i < $count; $i++) {
-                $user = $users[$userIndex % $users->count()];
-                $comment = $comments[$commentIndex % count($comments)];
-
-                Review::factory()->create([
-                    'user_id' => $user->id,
+                Review::query()->create([
+                    'user_id' => $reviewer->id,
                     'book_id' => $book->id,
-                    'rating' => fake()->numberBetween(3, 5),
+                    'rating' => $rating,
                     'comment' => $comment,
                 ]);
-
-                $userIndex++;
-                $commentIndex++;
             }
         }
     }

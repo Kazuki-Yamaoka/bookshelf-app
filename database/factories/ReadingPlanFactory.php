@@ -21,7 +21,7 @@ class ReadingPlanFactory extends Factory
         return [
             'user_id' => User::query()->inRandomOrder()->first()?->id ?? User::factory(),
             'book_id' => Book::query()->inRandomOrder()->first()?->id ?? Book::factory(),
-            'due_date' => fake()->dateTimeBetween('+1 week', '+1 month')->format('Y-m-d'),
+            'target_date' => fake()->dateTimeBetween('+1 week', '+1 month')->format('Y-m-d'),
             'status' => fake()->randomElement(['in_progress', 'overdue', 'completed']),
             'completed_at' => null,
         ];
