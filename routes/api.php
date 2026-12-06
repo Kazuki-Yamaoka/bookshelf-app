@@ -2,6 +2,8 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\v1\AuthController;
+use App\Http\Controllers\Api\v1\BookController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,6 +16,17 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+Route::prefix('v1')->group(function () {
+    // ログイン用API（認証不要）
+    Route::post('login', [AuthController::class, 'login']);
+    // 認証不要のルート
+    Route::get('books', [BookController::class, 'index'])->name('books.index');
+    Route::get('books/{book}', [BookController::class, 'show'])->name('books.show');
+
+        // 認証が必要なルート
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('books', [BookController::class, 'store'])->name('books.store');
+        Route::put('books/{book}', [BookController::class, 'update'])->name('books.update');
+        Route::delete('books/{book}', [BookController::class, 'destroy'])->name('books.destroy');
+    });
 });
