@@ -14,8 +14,6 @@ class FavoriteController extends Controller
     /**
      * ログインユーザーのお気に入り書籍一覧を表示する
      *
-     * @param  Request  $request
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -33,10 +31,6 @@ class FavoriteController extends Controller
 
     /**
      * 書籍のお気に入り登録・解除を切り替える
-     *
-     * @param  Request  $request
-     * @param  Book  $book
-     * @return RedirectResponse
      */
     public function toggle(Request $request, Book $book): RedirectResponse
     {

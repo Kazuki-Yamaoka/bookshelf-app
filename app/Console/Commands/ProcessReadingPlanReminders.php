@@ -25,27 +25,18 @@ class ProcessReadingPlanReminders extends Command
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = '読書計画のリマインダー通知を作成する';
 
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         $today = CarbonImmutable::today();
 
         DB::beginTransaction();
 
         try {
-            // 1. 完了以外の計画で、期日（target_date）を過ぎたものを期限切れ（Overdue）に更新
-            ReadingPlan::query()
-                ->where('status', '!=', ReadingPlanStatus::Completed->value)
-                ->whereDate('target_date', '<', $today->toDateString())
-                ->update([
-                    'status' => ReadingPlanStatus::Overdue->value,
-                ]);
-
-            // 2. 完了以外の計画を取得し、リマインダー条件に合うものを通知
             $plans = ReadingPlan::query()
                 ->with(['user', 'book'])
                 ->where('status', '!=', ReadingPlanStatus::Completed->value)
@@ -89,20 +80,19 @@ class ProcessReadingPlanReminders extends Command
                 }
 
                 $bookTitle = $plan->book?->title ?? '対象の書籍';
-                $dueDateText = $targetDate->format('Y-m-d');
 
                 [$title, $body] = match ($timing) {
                     'three_days_before' => [
-                        '読書計画の期日が3日前です',
-                        "「{$bookTitle}」の期日（{$dueDateText}）まであと3日です。",
+                        '読書計画リマインド — 期限まであと 3 日',
+                        "「{$bookTitle}」の期限まで残り 3 日です。引き続き読書を進めましょう。",
                     ],
                     'on_due_date' => [
-                        '本日が読書計画の期日です',
-                        "「{$bookTitle}」の期日（{$dueDateText}）は本日です。",
+                        '読書計画 — 本日が期限',
+                        "「{$bookTitle}」は本日が期限です。読了済みなら完了登録を、もう少し必要なら期限を変更してください。",
                     ],
                     'three_days_after' => [
-                        '読書計画の期日を3日過ぎています',
-                        "「{$bookTitle}」の期日（{$dueDateText}）から3日が経過しました。",
+                        '読書計画 — 期限超過 3 日経過',
+                        "「{$bookTitle}」の期限から 3 日が経過しました。読了済みなら完了登録、続けるなら期限を変更してください。",
                     ],
                 };
 
@@ -130,7 +120,7 @@ class ProcessReadingPlanReminders extends Command
         } catch (Throwable $e) {
             DB::rollBack();
 
-            $this->error('日次バッチ処理でエラーが発生しました: ' . $e->getMessage());
+            $this->error('日次バッチ処理でエラーが発生しました: '.$e->getMessage());
 
             return self::FAILURE;
         }

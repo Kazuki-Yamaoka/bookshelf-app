@@ -16,7 +16,7 @@ class ReadingPlanStatusTest extends TestCase
     public function test_labels_are_returned_for_all_statuses(): void
     {
         $this->assertSame('進行中', ReadingPlanStatus::InProgress->label());
-        $this->assertSame('期限切れ', ReadingPlanStatus::Overdue->label());
+        $this->assertSame('期限切れ', ReadingPlanStatus::Expired->label());
         $this->assertSame('完了', ReadingPlanStatus::Completed->label());
     }
 
@@ -26,7 +26,7 @@ class ReadingPlanStatusTest extends TestCase
     public function test_badge_classes_are_returned_for_all_statuses(): void
     {
         $this->assertNotEmpty(ReadingPlanStatus::InProgress->badgeClass());
-        $this->assertNotEmpty(ReadingPlanStatus::Overdue->badgeClass());
+        $this->assertNotEmpty(ReadingPlanStatus::Expired->badgeClass());
         $this->assertNotEmpty(ReadingPlanStatus::Completed->badgeClass());
     }
 
@@ -36,7 +36,7 @@ class ReadingPlanStatusTest extends TestCase
     public function test_try_from_returns_expected_enum_or_null(): void
     {
         $this->assertSame(ReadingPlanStatus::InProgress, ReadingPlanStatus::tryFrom('in_progress'));
-        $this->assertSame(ReadingPlanStatus::Overdue, ReadingPlanStatus::tryFrom('overdue'));
+        $this->assertSame(ReadingPlanStatus::Expired, ReadingPlanStatus::tryFrom('expired'));
         $this->assertSame(ReadingPlanStatus::Completed, ReadingPlanStatus::tryFrom('completed'));
         $this->assertNull(ReadingPlanStatus::tryFrom('invalid_status'));
     }

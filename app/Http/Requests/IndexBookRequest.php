@@ -9,8 +9,6 @@ class IndexBookRequest extends FormRequest
 {
     /**
      * リクエストの認可を行う
-     *
-     * @return bool
      */
     public function authorize(): bool
     {
@@ -39,12 +37,12 @@ class IndexBookRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'keyword.string' => 'キーワードは文字列で入力してください',
-            'keyword.max' => 'キーワードは255文字以内で入力してください',
-            'genre.integer' => 'ジャンルの指定が不正です',
-            'genre.exists' => '指定されたジャンルは存在しません',
-            'sort.string' => '並び順の指定が不正です',
-            'sort.in' => '指定された並び順は利用できません',
+            'keyword.string' => 'キーワードは文字列で入力してください。',
+            'keyword.max' => 'キーワードは255文字以内で入力してください。',
+            'genre.integer' => 'ジャンルの指定が不正です。',
+            'genre.exists' => '指定されたジャンルは存在しません。',
+            'sort.string' => '並び順の指定が不正です。',
+            'sort.in' => '指定された並び順は利用できません。',
         ];
     }
 }

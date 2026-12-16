@@ -4,9 +4,9 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReadingPlanController;
 use App\Http\Controllers\ReadingReportController;
-use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,10 +23,8 @@ use Illuminate\Support\Facades\Route;
 
 // 仮ルート（後で本実装に置き換え）
 Route::middleware('auth')->group(function () {
-	Route::get('/', [BookController::class, 'index'])->name('books.dashboard');
-	Route::get('/books', [BookController::class, 'index'])->name('books.index');
-
-    Route::get('/books/export', [BookController::class, 'csv'])->name('books.csv');
+    Route::get('/', [BookController::class, 'index'])->name('books.dashboard');
+    Route::get('/books', [BookController::class, 'index'])->name('books.index');
 
     Route::get('/books/create', [BookController::class, 'create'])->name('books.create');
     Route::post('/books', [BookController::class, 'store'])->name('books.store');

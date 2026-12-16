@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Book;
+use App\Models\ReadingPlan;
+use App\Enums\ReadingPlanStatus;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -37,8 +40,8 @@ class NotificationTest extends TestCase
             'notifiable_id' => $user->getKey(),
             'data' => [
                 'timing' => 'on_due_date',
-                'title' => '本日が読書計画の期日です',
-                'body' => '「テスト書籍」の期日は本日です。',
+                'title' => '読書計画 — 本日が期限',
+                'body' => '「テスト書籍」は本日が期限です。読了済みなら完了登録を、もう少し必要なら期限を変更してください。',
             ],
             'read_at' => null,
         ]);
@@ -46,12 +49,12 @@ class NotificationTest extends TestCase
         $this->actingAs($user)
             ->get('/notifications')
             ->assertOk()
-            ->assertSee('本日が読書計画の期日です');
+            ->assertSee('読書計画 — 本日が期限');
 
         $this->actingAs($user)
             ->post("/notifications/{$notification->id}/read")
             ->assertRedirect('/notifications')
-            ->assertSessionHas('success', '通知を既読にしました');
+            ->assertSessionHas('success', '通知を既読にしました。');
 
         $this->assertNotNull($notification->fresh()->read_at);
     }
@@ -87,5 +90,59 @@ class NotificationTest extends TestCase
             ->assertNotFound();
 
         $this->assertNull($otherNotification->fresh()->read_at);
+    }
+
+    /**
+     * reading-plans:process-reminders コマンドが今日を基準に対象タイミング（3日前・当日・3日後）の
+     * 通知を作成し、同日に再実行しても重複作成されないことを確認する
+     */
+    public function test_process_reminders_command_creates_notifications_without_duplicating(): void
+    {
+        $baseNow = Carbon::now()->startOfDay()->addHours(20);
+        Carbon::setTestNow($baseNow);
+
+        try {
+            $user = User::factory()->create();
+            $book = Book::factory()->create(['title' => 'リマインダー対象書籍']);
+
+            // 期日3日後 → three_days_before 通知の対象
+            $threeDaysBeforePlan = ReadingPlan::factory()->create([
+                'user_id' => $user->id,
+                'book_id' => $book->id,
+                'target_date' => now()->addDays(3)->toDateString(),
+                'status' => ReadingPlanStatus::InProgress,
+            ]);
+
+            // 期日当日 → on_due_date 通知の対象
+            $onDueDatePlan = ReadingPlan::factory()->create([
+                'user_id' => $user->id,
+                'book_id' => $book->id,
+                'target_date' => now()->toDateString(),
+                'status' => ReadingPlanStatus::InProgress,
+            ]);
+
+            // 1回目の実行で 2 件作成されること
+            $this->artisan('reading-plans:process-reminders')
+                ->assertExitCode(0);
+
+            $this->assertCount(2, DatabaseNotification::all());
+
+            $timings = DatabaseNotification::query()
+                ->whereIn('data->reading_plan_id', [$threeDaysBeforePlan->id, $onDueDatePlan->id])
+                ->get()
+                ->pluck('data.timing')
+                ->all();
+
+            $this->assertContains('three_days_before', $timings);
+            $this->assertContains('on_due_date', $timings);
+
+            // 同日に2回目を実行しても重複作成されないこと
+            $this->artisan('reading-plans:process-reminders')
+                ->assertExitCode(0);
+
+            $this->assertCount(2, DatabaseNotification::all());
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

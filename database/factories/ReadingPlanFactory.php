@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ReadingPlanFactory extends Factory
 {
     protected $model = ReadingPlan::class;
+
     /**
      * @return array<string, mixed>
      */
@@ -22,7 +23,7 @@ class ReadingPlanFactory extends Factory
             'user_id' => User::query()->inRandomOrder()->first()?->id ?? User::factory(),
             'book_id' => Book::query()->inRandomOrder()->first()?->id ?? Book::factory(),
             'target_date' => fake()->dateTimeBetween('+1 week', '+1 month')->format('Y-m-d'),
-            'status' => fake()->randomElement(['in_progress', 'overdue', 'completed']),
+            'status' => fake()->randomElement(['in_progress', 'expired', 'completed']),
             'completed_at' => null,
         ];
     }

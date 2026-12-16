@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ReviewLikeFactory extends Factory
 {
     protected $model = ReviewLike::class;
+
     /**
      * @return array<string, mixed>
      */

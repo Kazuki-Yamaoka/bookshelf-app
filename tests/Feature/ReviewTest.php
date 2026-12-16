@@ -7,7 +7,6 @@ use App\Models\Review;
 use App\Models\ReviewLike;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class ReviewTest extends TestCase
@@ -29,7 +28,7 @@ class ReviewTest extends TestCase
             ]);
 
         $response->assertRedirect(route('books.show', $book))
-            ->assertSessionHas('success', 'レビューを投稿しました');
+            ->assertSessionHas('success', 'レビューを投稿しました。');
 
         $this->assertDatabaseHas('reviews', [
             'user_id' => $user->id,
@@ -98,7 +97,7 @@ class ReviewTest extends TestCase
 
         $responseEdit = $this->actingAs($otherUser)
             ->get(route('reviews.edit', $review));
-        
+
         $responseEdit->assertForbidden();
 
         $responseUpdate = $this->actingAs($otherUser)
@@ -106,19 +105,19 @@ class ReviewTest extends TestCase
                 'rating' => 1,
                 'comment' => '不正な更新コメント',
             ]);
-            
+
         $responseUpdate->assertForbidden();
 
         $this->assertDatabaseHas('reviews', [
-                'id' => $review->id,
-                'rating' => 4,
-                'comment' => '元のコメント',
-            ]);
+            'id' => $review->id,
+            'rating' => 4,
+            'comment' => '元のコメント',
+        ]);
     }
 
     /**
      * 投稿者以外のユーザーが他人のレビューを削除しようとした場合、ポリシーにより拒否される
-    */
+     */
     public function test_non_author_cannot_delete_others_review(): void
     {
         $author = User::factory()->create();
@@ -135,7 +134,7 @@ class ReviewTest extends TestCase
 
     /**
      * 投稿者本人が編集画面を開くと既存の rating / comment が初期値表示される
-    */
+     */
     public function test_author_sees_existing_rating_and_comment_on_review_edit(): void
     {
         $author = User::factory()->create();
@@ -176,7 +175,7 @@ class ReviewTest extends TestCase
             ]);
 
         $response->assertRedirect(route('books.show', $book))
-            ->assertSessionHas('success', 'レビューを更新しました');
+            ->assertSessionHas('success', 'レビューを更新しました。');
 
         $this->assertDatabaseHas('reviews', [
             'id' => $review->id,
@@ -186,13 +185,13 @@ class ReviewTest extends TestCase
 
         $this->actingAs($author)
             ->get(route('books.show', $book))
-            ->assertSee('レビューを更新しました')
+            ->assertSee('レビューを更新しました。')
             ->assertSee('更新後コメント');
     }
 
     /**
      * 投稿者本人がレビューを削除すると削除され、関連いいねも適切に処理される
-    */
+     */
     public function test_author_can_delete_review_and_related_likes_are_handled(): void
     {
         $author = User::factory()->create();
@@ -212,7 +211,7 @@ class ReviewTest extends TestCase
             ->delete(route('reviews.destroy', $review));
 
         $response->assertRedirect(route('books.show', $book))
-            ->assertSessionHas('success', 'レビューを削除しました');
+            ->assertSessionHas('success', 'レビューを削除しました。');
 
         $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
         $this->assertDatabaseMissing('review_likes', [
