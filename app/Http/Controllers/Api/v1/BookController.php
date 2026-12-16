@@ -6,8 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\IndexBookRequest;
 use App\Http\Requests\Api\v1\StoreBookRequest;
 use App\Http\Requests\Api\v1\UpdateBookRequest;
-use App\Http\Resources\IndexBookResource;
-use App\Http\Resources\ShowBookResource;
+use App\Http\Resources\BookResource;
 use App\Models\Book;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -59,22 +58,22 @@ class BookController extends Controller
         $books = $query->paginate($perPage);
 
         // 5. リソースコレクションに包んで返却
-        return IndexBookResource::collection($books);
+        return BookResource::collection($books);
     }
 
     /**
      * 書籍詳細を取得する
      *
      * @param  Book  $book  対象書籍モデル
-     * @return ShowBookResource 書籍詳細のJSONリソース
+     * @return BookResource 書籍詳細のJSONリソース
      */
-    public function show(Book $book): ShowBookResource
+    public function show(Book $book): BookResource
     {
         $book->load(['genres', 'user', 'reviews.user'])
             ->loadAvg('reviews', 'rating')
             ->loadCount('reviews');
 
-        return new ShowBookResource($book);
+        return new BookResource($book);
     }
 
     /**
@@ -105,7 +104,7 @@ class BookController extends Controller
                 ->loadCount('reviews');
         });
 
-        return (new ShowBookResource($book))
+        return (new BookResource($book))
             ->response()
             ->setStatusCode(201);
     }
@@ -141,7 +140,7 @@ class BookController extends Controller
             ->loadAvg('reviews', 'rating')
             ->loadCount('reviews');
 
-        return (new ShowBookResource($book))
+        return (new BookResource($book))
             ->response()
             ->setStatusCode(200);
     }

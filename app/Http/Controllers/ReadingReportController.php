@@ -13,8 +13,6 @@ class ReadingReportController extends Controller
     /**
      * マイ読書レポート画面を表示する
      *
-     * @param  Request  $request
-     * @return View
      *
      * @throws BindingResolutionException
      */

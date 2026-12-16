@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ReadingPlanStatus;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +20,7 @@ class UpdateReadingPlanRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -32,10 +33,10 @@ class UpdateReadingPlanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'target_date.required' => '期日を入力してください',
-            'target_date.date' => '期日は正しい日付形式で入力してください',
-            'target_date.after_or_equal' => '期日は本日以降の日付を入力してください',
-            'status.enum' => '選択されたステータスが不正です',
+            'target_date.required' => '期日を入力してください。',
+            'target_date.date' => '期日は正しい日付形式で入力してください。',
+            'target_date.after_or_equal' => '期日は本日以降の日付を入力してください。',
+            'status.enum' => '選択されたステータスが不正です。',
         ];
     }
 }

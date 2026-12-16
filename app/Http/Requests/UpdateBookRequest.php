@@ -43,27 +43,26 @@ class UpdateBookRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' => '未入力：タイトルを入力してください',
-            'title.max' => '文字数超過：タイトルは120文字以内で入力してください',
+            'title.required' => 'タイトルを入力してください。',
+            'title.max' => 'タイトルは120文字以内で入力してください。',
 
-            'author.required' => '著者が未入力の場合：著者を入力してください',
-            'author.max' => '文字数超過：著者は50文字以内で入力してください',
+            'author.required' => '著者を入力してください。',
+            'author.max' => '著者は50文字以内で入力してください。',
 
-            'isbn.required' => '未入力：ISBNを入力してください',
-            'isbn.regex' => '桁数・形式不正：ISBNは13桁の数字で入力してください',
-            'isbn.unique' => '重複：このISBNはすでに登録されています',
+            'isbn.required' => 'ISBNを入力してください。',
+            'isbn.regex' => 'ISBNは13桁の数字で入力してください。',
+            'isbn.unique' => 'このISBNはすでに登録されています。',
 
-            'published_date.required' => '未入力：出版日を入力してください',
-            'published_date.date' => '日付形式不正：出版日は正しい日付形式で入力してください',
+            'published_date.required' => '出版日を入力してください。',
+            'published_date.date' => '出版日は正しい日付形式で入力してください。',
 
-            'description.max' => '文字数超過：説明は255文字以内で入力してください',
+            'description.max' => '説明は255文字以内で入力してください。',
 
-            'image_url.url' => 'URL形式不正：画像URLは正しいURL形式で入力してください',
-            'image_url.max' => '文字数超過：画像URLは255文字以内で入力してください',
+            'image_url.url' => '画像URLは正しいURL形式で入力してください。',
+            'image_url.max' => '画像URLは255文字以内で入力してください。',
 
-            'genre_ids.required' => '未選択：ジャンルを1つ以上選択してください',
-
-            'genre_ids.*.exists' => '存在しないID：選択されたジャンルが不正です',
+            'genres.required' => 'ジャンルを1つ以上選択してください。',
+            'genres.*.exists' => '選択されたジャンルが不正です。',
         ];
     }
 }

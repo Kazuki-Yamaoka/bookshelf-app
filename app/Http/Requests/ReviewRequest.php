@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ReviewRequest extends FormRequest
@@ -17,13 +18,13 @@ class ReviewRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'rating' => ['required', 'integer', 'between:1,5'],
-            'comment' => ['required', 'string', 'max:255'],
+            'comment' => ['required', 'string', 'max:1000'],
         ];
     }
 
@@ -35,12 +36,12 @@ class ReviewRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'rating.required' => '評価を入力してください',
-            'rating.integer' => '評価は整数で選択してください',
-            'rating.between' => '評価は1〜5の間で選択してください',
+            'rating.required' => '評価を入力してください。',
+            'rating.integer' => '評価は整数で選択してください。',
+            'rating.between' => '評価は1〜5の間で選択してください。',
 
-            'comment.required' => 'コメントを入力してください',
-            'comment.max' => 'コメントは255文字以内で入力してください',
+            'comment.required' => 'コメントを入力してください。',
+            'comment.max' => 'コメントは1,000文字以内で入力してください。',
         ];
     }
 }

@@ -16,8 +16,8 @@ class ReadingPlanRequestTest extends TestCase
      */
     public function test_authorize_returns_true_for_store_and_update_requests(): void
     {
-        $storeRequest = new StoreReadingPlanRequest();
-        $updateRequest = new UpdateReadingPlanRequest();
+        $storeRequest = new StoreReadingPlanRequest;
+        $updateRequest = new UpdateReadingPlanRequest;
 
         $this->assertTrue($storeRequest->authorize());
         $this->assertTrue($updateRequest->authorize());
@@ -28,7 +28,7 @@ class ReadingPlanRequestTest extends TestCase
      */
     public function test_store_request_rules_and_messages_contain_expected_keys(): void
     {
-        $request = new StoreReadingPlanRequest();
+        $request = new StoreReadingPlanRequest;
         $rules = $request->rules();
         $messages = $request->messages();
 
@@ -42,7 +42,7 @@ class ReadingPlanRequestTest extends TestCase
      */
     public function test_update_request_rules_and_messages_contain_expected_keys(): void
     {
-        $request = new UpdateReadingPlanRequest();
+        $request = new UpdateReadingPlanRequest;
         $rules = $request->rules();
         $messages = $request->messages();
 

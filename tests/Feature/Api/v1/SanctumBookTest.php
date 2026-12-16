@@ -146,4 +146,85 @@ class SanctumBookTest extends TestCase
             'title' => '他人の書籍',
         ]);
     }
+
+    /**
+     * 正しい認証情報でログインした場合、Sanctumのアクセストークンが発行されるか確認
+     */
+    public function test_login_returns_sanctum_token_with_valid_credentials(): void
+    {
+        // Arrange: 検証用ユーザーを作成
+        $password = 'secret-password';
+        $user = User::factory()->create([
+            'email' => 'api-user@example.com',
+            'password' => bcrypt($password),
+        ]);
+
+        // Act: 正しいメールアドレスとパスワードでAPIログインリクエストを送信
+        // ※ 実際のルートに合わせて '/api/v1/login' 等に変更してください
+        $response = $this->postJson('/api/v1/login', [
+            'email' => $user->email,
+            'password' => $password,
+        ]);
+
+        // Assert: 200 OK とトークン構造が返り、DBにSanctumトークンが保存されることを確認
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'access_token',
+                'token_type',
+            ])
+            ->assertJson([
+                'token_type' => 'Bearer',
+            ]);
+
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'tokenable_type' => User::class,
+            'tokenable_id' => $user->id,
+            'name' => 'attendance-api-token',
+        ]);
+    }
+
+    /**
+     * パスワードが誤っている場合、401エラーが返りトークンが発行されないか確認
+     */
+    public function test_login_fails_with_invalid_password(): void
+    {
+        // Arrange: 検証用ユーザーを作成
+        $user = User::factory()->create([
+            'email' => 'api-user@example.com',
+            'password' => bcrypt('correct-password'),
+        ]);
+
+        // Act: 誤ったパスワードでログインリクエストを送信
+        $response = $this->postJson('/api/v1/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ]);
+
+        // Assert: 401 Unauthorized とエラーメッセージが返り、トークンが作成されないことを確認
+        $response->assertStatus(401)
+            ->assertJson([
+                'message' => 'メールアドレスまたはパスワードが正しくありません。',
+            ]);
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    /**
+     * バリデーションエラー（未入力・不正なメール形式）の場合、422エラーが返るか確認
+     */
+    public function test_login_validation_fails_with_invalid_input(): void
+    {
+        // Arrange: 不正な入力データを用意
+        $payload = [
+            'email' => 'invalid-email',
+            'password' => '',
+        ];
+
+        // Act: ログインエンドポイントへ送信
+        $response = $this->postJson('/api/v1/login', $payload);
+
+        // Assert: email と password のバリデーションエラー（422）が返ることを確認
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['email', 'password']);
+    }
 }

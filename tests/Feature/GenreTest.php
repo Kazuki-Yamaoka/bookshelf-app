@@ -6,7 +6,6 @@ use App\Models\Book;
 use App\Models\Genre;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class GenreTest extends TestCase
@@ -19,7 +18,7 @@ class GenreTest extends TestCase
     public function test_guest_cannot_access_genres_index(): void
     {
         $response = $this->get(route('genres.index'));
-        
+
         $response->assertRedirect(route('login'));
     }
 
@@ -115,11 +114,11 @@ class GenreTest extends TestCase
     public function test_guest_cannot_access_genres_create_or_store(): void
     {
         $response = $this->get(route('genres.create'));
-        
+
         $response->assertRedirect(route('login'));
 
         $responseStore = $this->post(route('genres.store'), ['name' => '新ジャンル']);
-        
+
         $responseStore->assertRedirect(route('login'));
     }
 
@@ -140,7 +139,7 @@ class GenreTest extends TestCase
         // 重複
         $response = $this->actingAs($user)
             ->post(route('genres.store'), ['name' => '既存ジャンル']);
-        
+
         $response->assertSessionHasErrors('name');
     }
 
@@ -155,13 +154,13 @@ class GenreTest extends TestCase
             ->post(route('genres.store'), ['name' => '歴史']);
 
         $response->assertRedirect(route('genres.index'))
-            ->assertSessionHas('success', 'ジャンルを登録しました');
+            ->assertSessionHas('success', 'ジャンルを登録しました。');
 
         $this->assertDatabaseHas('genres', ['name' => '歴史']);
 
         $this->actingAs($user)
             ->get(route('genres.index'))
-            ->assertSee('ジャンルを登録しました')
+            ->assertSee('ジャンルを登録しました。')
             ->assertSee('歴史');
     }
 
@@ -177,7 +176,7 @@ class GenreTest extends TestCase
             ->put(route('genres.update', $genre), ['name' => '更新後ジャンル']);
 
         $response->assertRedirect(route('genres.index'))
-            ->assertSessionHas('success', 'ジャンルを更新しました');
+            ->assertSessionHas('success', 'ジャンルを更新しました。');
 
         $this->assertDatabaseHas('genres', [
             'id' => $genre->id,
@@ -186,7 +185,7 @@ class GenreTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('genres.index'))
-            ->assertSee('ジャンルを更新しました')
+            ->assertSee('ジャンルを更新しました。')
             ->assertSee('更新後ジャンル');
     }
 
@@ -227,13 +226,13 @@ class GenreTest extends TestCase
             ->delete(route('genres.destroy', $genre));
 
         $response->assertRedirect(route('genres.index'))
-            ->assertSessionHas('error', '紐づく書籍があるため削除できません');
+            ->assertSessionHas('error', 'このジャンルには書籍が紐付いているため削除できません。');
 
         $this->assertDatabaseHas('genres', ['id' => $genre->id]);
 
         $this->actingAs($user)
             ->get(route('genres.index'))
-            ->assertSee('紐づく書籍があるため削除できません');
+            ->assertSee('このジャンルには書籍が紐付いているため削除できません。');
     }
 
     /**
@@ -248,13 +247,13 @@ class GenreTest extends TestCase
             ->delete(route('genres.destroy', $genre));
 
         $response->assertRedirect(route('genres.index'))
-            ->assertSessionHas('success', 'ジャンルを削除しました');
+            ->assertSessionHas('success', 'ジャンルを削除しました。');
 
         $this->assertDatabaseMissing('genres', ['id' => $genre->id]);
 
         $this->actingAs($user)
             ->get(route('genres.index'))
-            ->assertSee('ジャンルを削除しました')
+            ->assertSee('ジャンルを削除しました。')
             ->assertDontSee('削除可能ジャンル');
     }
 }

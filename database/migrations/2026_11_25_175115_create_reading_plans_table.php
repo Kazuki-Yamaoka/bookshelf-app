@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('book_id')->constrained()->cascadeOnDelete();
             $table->date('target_date');
             $table->timestamp('completed_at')->nullable();
-            $table->enum('status', ['in_progress', 'overdue', 'completed'])->default('in_progress');
+            $table->enum('status', ['in_progress', 'expired', 'completed'])->default('in_progress');
             $table->timestamps();
         });
     }

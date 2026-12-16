@@ -16,8 +16,6 @@ class GenreController extends Controller
     /**
      * ジャンル一覧画面を表示する
      *
-     * @param  Request  $request
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -34,7 +32,6 @@ class GenreController extends Controller
     /**
      * ジャンル登録画面を表示する
      *
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -45,9 +42,6 @@ class GenreController extends Controller
 
     /**
      * ジャンルを新規登録する
-     *
-     * @param  StoreGenreRequest  $request
-     * @return RedirectResponse
      */
     public function store(StoreGenreRequest $request): RedirectResponse
     {
@@ -63,19 +57,17 @@ class GenreController extends Controller
             return redirect()
                 ->route('genres.create')
                 ->withInput()
-                ->with('error', 'ジャンルの登録に失敗しました');
+                ->with('error', 'ジャンルの登録に失敗しました。');
         }
 
         return redirect()
             ->route('genres.index')
-            ->with('success', 'ジャンルを登録しました');
+            ->with('success', 'ジャンルを登録しました。');
     }
 
     /**
      * ジャンル詳細画面（指定ジャンルの書籍一覧）を表示する
      *
-     * @param  Genre  $genre
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -92,8 +84,6 @@ class GenreController extends Controller
     /**
      * ジャンル編集画面を表示する
      *
-     * @param  Genre  $genre
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -104,10 +94,6 @@ class GenreController extends Controller
 
     /**
      * ジャンル情報を更新する
-     *
-     * @param  UpdateGenreRequest  $request
-     * @param  Genre  $genre
-     * @return RedirectResponse
      */
     public function update(UpdateGenreRequest $request, Genre $genre): RedirectResponse
     {
@@ -123,19 +109,16 @@ class GenreController extends Controller
             return redirect()
                 ->route('genres.edit', $genre)
                 ->withInput()
-                ->with('error', 'ジャンルの更新に失敗しました');
+                ->with('error', 'ジャンルの更新に失敗しました。');
         }
 
         return redirect()
             ->route('genres.index')
-            ->with('success', 'ジャンルを更新しました');
+            ->with('success', 'ジャンルを更新しました。');
     }
 
     /**
      * ジャンルを削除する
-     *
-     * @param  Genre  $genre
-     * @return RedirectResponse
      */
     public function destroy(Genre $genre): RedirectResponse
     {
@@ -144,7 +127,7 @@ class GenreController extends Controller
         if ($hasBooks) {
             return redirect()
                 ->route('genres.index')
-                ->with('error', '紐づく書籍があるため削除できません');
+                ->with('error', 'このジャンルには書籍が紐付いているため削除できません。');
         }
 
         try {
@@ -154,11 +137,11 @@ class GenreController extends Controller
         } catch (\Throwable) {
             return redirect()
                 ->route('genres.index')
-                ->with('error', 'ジャンルの削除に失敗しました');
+                ->with('error', 'ジャンルの削除に失敗しました。');
         }
 
         return redirect()
             ->route('genres.index')
-            ->with('success', 'ジャンルを削除しました');
+            ->with('success', 'ジャンルを削除しました。');
     }
 }

@@ -1,9 +1,8 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\v1\AuthController;
 use App\Http\Controllers\Api\v1\BookController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,7 +22,7 @@ Route::prefix('v1')->group(function () {
     Route::get('books', [BookController::class, 'index'])->name('books.index');
     Route::get('books/{book}', [BookController::class, 'show'])->name('books.show');
 
-        // 認証が必要なルート
+    // 認証が必要なルート
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('books', [BookController::class, 'store'])->name('books.store');
         Route::put('books/{book}', [BookController::class, 'update'])->name('books.update');

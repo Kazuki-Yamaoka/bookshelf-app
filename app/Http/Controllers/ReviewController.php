@@ -16,8 +16,6 @@ class ReviewController extends Controller
     /**
      * レビュー編集画面を表示する
      *
-     * @param  Review  $review
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -32,10 +30,6 @@ class ReviewController extends Controller
 
     /**
      * レビューを新規投稿する
-     *
-     * @param  ReviewRequest  $request
-     * @param  Book  $book
-     * @return RedirectResponse
      */
     public function store(ReviewRequest $request, Book $book): RedirectResponse
     {
@@ -54,20 +48,16 @@ class ReviewController extends Controller
             return redirect()
                 ->route('books.show', $book)
                 ->withInput()
-                ->with('error', 'レビューの投稿に失敗しました');
+                ->with('error', 'レビューの投稿に失敗しました。');
         }
 
         return redirect()
             ->route('books.show', $book)
-            ->with('success', 'レビューを投稿しました');
+            ->with('success', 'レビューを投稿しました。');
     }
 
     /**
      * レビューを更新する
-     *
-     * @param  ReviewRequest  $request
-     * @param  Review  $review
-     * @return RedirectResponse
      */
     public function update(ReviewRequest $request, Review $review): RedirectResponse
     {
@@ -86,19 +76,16 @@ class ReviewController extends Controller
             return redirect()
                 ->route('reviews.edit', $review)
                 ->withInput()
-                ->with('error', 'レビューの更新に失敗しました');
+                ->with('error', 'レビューの更新に失敗しました。');
         }
 
         return redirect()
             ->route('books.show', $review->book)
-            ->with('success', 'レビューを更新しました');
+            ->with('success', 'レビューを更新しました。');
     }
 
     /**
      * レビューを削除する
-     *
-     * @param  Review  $review
-     * @return RedirectResponse
      */
     public function destroy(Review $review): RedirectResponse
     {
@@ -114,20 +101,16 @@ class ReviewController extends Controller
         } catch (\Throwable) {
             return redirect()
                 ->route('books.show', $book)
-                ->with('error', 'レビューの削除に失敗しました');
+                ->with('error', 'レビューの削除に失敗しました。');
         }
 
         return redirect()
             ->route('books.show', $book)
-            ->with('success', 'レビューを削除しました');
+            ->with('success', 'レビューを削除しました。');
     }
 
     /**
      * レビューのいいね状態をトグルする
-     *
-     * @param  Request  $request
-     * @param  Review  $review
-     * @return RedirectResponse
      */
     public function like(Request $request, Review $review): RedirectResponse
     {

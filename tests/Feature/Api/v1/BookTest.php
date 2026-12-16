@@ -125,6 +125,7 @@ class BookTest extends TestCase
 
         // 存在するIDの取得検証（200）
         $response = $this->getJson("/api/v1/books/{$book->id}");
+
         $response->assertStatus(200)
             ->assertJsonPath('data.id', $book->id)
             ->assertJsonPath('data.title', '坊っちゃん')
@@ -152,9 +153,9 @@ class BookTest extends TestCase
         // 空データ送信時のバリデーションエラー検証（422）
         $invalidResponse = $this->postJson('/api/v1/books', []);
         $invalidResponse->assertStatus(422)
-            ->assertJsonPath('errors.title.0', 'タイトルを入力してください')
-            ->assertJsonPath('errors.author.0', '著者を入力してください')
-            ->assertJsonPath('errors.isbn.0', 'ISBNを入力してください');
+            ->assertJsonPath('errors.title.0', 'タイトルを入力してください。')
+            ->assertJsonPath('errors.author.0', '著者を入力してください。')
+            ->assertJsonPath('errors.isbn.0', 'ISBNを入力してください。');
 
         // バリデーションルールを満たす正常リクエストデータ
         $validPayload = [

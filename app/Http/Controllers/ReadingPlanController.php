@@ -7,6 +7,7 @@ use App\Http\Requests\StoreReadingPlanRequest;
 use App\Http\Requests\UpdateReadingPlanRequest;
 use App\Models\Book;
 use App\Models\ReadingPlan;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,8 +20,6 @@ class ReadingPlanController extends Controller
     /**
      * 読書計画一覧画面を表示する
      *
-     * @param  Request  $request
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -50,10 +49,6 @@ class ReadingPlanController extends Controller
 
     /**
      * 読書計画を完了（読了）状態に更新する
-     *
-     * @param  Request  $request
-     * @param  ReadingPlan  $plan
-     * @return RedirectResponse
      */
     public function complete(Request $request, ReadingPlan $plan): RedirectResponse
     {
@@ -71,21 +66,19 @@ class ReadingPlanController extends Controller
 
             return redirect()
                 ->route('reading-plans.index')
-                ->with('success', '読書計画を完了にしました');
+                ->with('success', '読書計画を完了にしました。');
         } catch (Throwable $e) {
             DB::rollBack();
 
             return redirect()
                 ->route('reading-plans.index')
-                ->with('error', '読書計画の完了処理に失敗しました');
+                ->with('error', '読書計画の完了処理に失敗しました。');
         }
     }
 
     /**
      * 読書計画作成画面を表示する
      *
-     * @param  Request  $request
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -102,7 +95,6 @@ class ReadingPlanController extends Controller
      * 読書計画を新規登録する
      *
      * @param  ReadingPlanRequest  $request
-     * @return RedirectResponse
      */
     public function store(StoreReadingPlanRequest $request): RedirectResponse
     {
@@ -122,23 +114,20 @@ class ReadingPlanController extends Controller
 
             return redirect()
                 ->route('reading-plans.index')
-                ->with('success', '読書計画を作成しました');
+                ->with('success', '読書計画を作成しました。');
         } catch (Throwable $e) {
             DB::rollBack();
 
             return redirect()
                 ->route('reading-plans.create')
                 ->withInput()
-                ->with('error', '読書計画の作成に失敗しました');
+                ->with('error', '読書計画の作成に失敗しました。');
         }
     }
 
     /**
      * 読書計画編集画面を表示する
      *
-     * @param  Request  $request
-     * @param  ReadingPlan  $plan
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -155,45 +144,55 @@ class ReadingPlanController extends Controller
 
     /**
      * 読書計画を更新する
-     *
-     * @param  ReadingPlanRequest  $request
-     * @param  ReadingPlan  $plan
-     * @return RedirectResponse
      */
     public function update(UpdateReadingPlanRequest $request, ReadingPlan $plan): RedirectResponse
     {
         $this->authorize('update', $plan);
 
+        // UIで編集ボタンを非表示にしていても、直接リクエストされた場合に備えて完了済みは更新不可にする
+        if ($plan->status === ReadingPlanStatus::Completed) {
+            return redirect()
+                ->route('reading-plans.index')
+                ->with('error', '完了済みの読書計画は更新できません。');
+        }
+
         $validated = $request->validated();
+        $newTargetDate = $validated['target_date'];
+
+        $attributes = [
+            'target_date' => $newTargetDate,
+        ];
+
+        // 期限切れの計画を今日以降の日付に更新する場合は「進行中」へ戻す
+        if (
+            $plan->status === ReadingPlanStatus::Expired
+            && CarbonImmutable::parse($newTargetDate)->startOfDay()->gte(CarbonImmutable::today())
+        ) {
+            $attributes['status'] = ReadingPlanStatus::InProgress->value;
+        }
 
         DB::beginTransaction();
 
         try {
-            $plan->update([
-                'target_date' => $validated['target_date'],
-            ]);
+            $plan->update($attributes);
 
             DB::commit();
 
             return redirect()
                 ->route('reading-plans.index')
-                ->with('success', '読書計画を更新しました');
+                ->with('success', '読書計画を更新しました。');
         } catch (Throwable $e) {
             DB::rollBack();
 
             return redirect()
                 ->route('reading-plans.edit', $plan)
                 ->withInput()
-                ->with('error', '読書計画の更新に失敗しました');
+                ->with('error', '読書計画の更新に失敗しました。');
         }
     }
 
     /**
      * 読書計画を削除する
-     *
-     * @param  Request  $request
-     * @param  ReadingPlan  $plan
-     * @return RedirectResponse
      */
     public function destroy(Request $request, ReadingPlan $plan): RedirectResponse
     {
@@ -208,13 +207,13 @@ class ReadingPlanController extends Controller
 
             return redirect()
                 ->route('reading-plans.index')
-                ->with('success', '読書計画を削除しました');
+                ->with('success', '読書計画を削除しました。');
         } catch (Throwable $e) {
             DB::rollBack();
 
             return redirect()
                 ->route('reading-plans.index')
-                ->with('error', '読書計画の削除に失敗しました');
+                ->with('error', '読書計画の削除に失敗しました。');
         }
     }
 }

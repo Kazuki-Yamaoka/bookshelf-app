@@ -12,8 +12,6 @@ class RankingController extends Controller
     /**
      * レビュー平均評価が高い書籍のランキング（TOP 10）を表示する
      *
-     * @param  Request  $request
-     * @return View
      *
      * @throws BindingResolutionException
      */

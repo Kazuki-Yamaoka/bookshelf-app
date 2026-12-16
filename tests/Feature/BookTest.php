@@ -9,8 +9,6 @@ use App\Models\Review;
 use App\Models\ReviewLike;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class BookTest extends TestCase
@@ -55,7 +53,7 @@ class BookTest extends TestCase
 
     /**
      * 認証ユーザーは書籍詳細画面にアクセスでき、書籍情報・ジャンル・レビュー・お気に入り・いいねが表示される
-    */
+     */
     public function test_authenticated_user_can_view_book_show_with_relations(): void
     {
         $user = User::factory()->create();
@@ -179,9 +177,6 @@ class BookTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('books.store'), $payload);
 
-        $response->assertRedirect(route('books.index'))
-            ->assertSessionHas('success');
-
         $this->assertDatabaseHas('books', [
             'title' => '新しい書籍タイトル',
             'author' => '新しい著者名',
@@ -190,6 +185,9 @@ class BookTest extends TestCase
         ]);
 
         $book = Book::query()->where('isbn', '9784101010014')->firstOrFail();
+
+        $response->assertRedirect(route('books.show', $book))
+            ->assertSessionHas('success');
 
         $this->assertDatabaseHas('book_genre', [
             'book_id' => $book->id,
@@ -203,8 +201,8 @@ class BookTest extends TestCase
 
         $this->followingRedirects()
             ->actingAs($user)
-            ->get(route('books.index'))
-            ->assertSee('書籍を登録しました');
+            ->get(route('books.show', $book))
+            ->assertSee('書籍を登録しました。');
     }
 
     /**
@@ -235,13 +233,12 @@ class BookTest extends TestCase
         $this->followingRedirects()
             ->actingAs($user)
             ->post(route('books.store'), $payload)
-            ->assertSee('書籍の登録に失敗しました');
+            ->assertSee('書籍の登録に失敗しました。');
     }
-    
 
     /**
      *未認証ユーザーは編集画面アクセス時にログイン画面へリダイレクトされる
-    */
+     */
     public function test_guest_cannot_access_book_edit(): void
     {
         $book = Book::factory()->create();
@@ -250,7 +247,6 @@ class BookTest extends TestCase
 
         $response->assertRedirect(route('login'));
     }
-
 
     /**
      *作成者以外のユーザーが他人の書籍を編集・更新しようとした場合、ポリシーにより拒否される
@@ -264,7 +260,7 @@ class BookTest extends TestCase
 
         $responseEdit = $this->actingAs($otherUser)
             ->get(route('books.edit', $book));
-        
+
         $responseEdit->assertForbidden();
 
         $responseUpdate = $this->actingAs($otherUser)
@@ -281,7 +277,7 @@ class BookTest extends TestCase
 
     /**
      *作成者以外のユーザーが他人の書籍を削除しようとした場合、ポリシーにより拒否される
-    */
+     */
     public function test_non_owner_cannot_delete_others_book(): void
     {
         $owner = User::factory()->create();
@@ -290,7 +286,7 @@ class BookTest extends TestCase
 
         $response = $this->actingAs($otherUser)
             ->delete(route('books.destroy', $book));
-        
+
         $response->assertForbidden();
 
         $this->assertDatabaseHas('books', ['id' => $book->id]);
@@ -342,10 +338,10 @@ class BookTest extends TestCase
             'genre_id' => $oldGenre->id,
         ]);
     }
-    
+
     /**
      *更新時にバリデーションエラーが発生した場合、エラーメッセージが表示され入力値が保持される
-    */
+     */
     public function test_book_update_fails_with_validation_errors_and_keeps_input(): void
     {
         $owner = User::factory()->create();
@@ -372,7 +368,7 @@ class BookTest extends TestCase
 
     /**
      *作成者本人が書籍を削除すると削除され、関連レビュー・お気に入り・中間データも適切に処理される
-    */
+     */
     public function test_owner_can_delete_book_and_related_records_are_handled(): void
     {
         $owner = User::factory()->create();
@@ -384,7 +380,7 @@ class BookTest extends TestCase
             'user_id' => $owner->id,
             'book_id' => $book->id,
         ]);
-        
+
         $favorite = Favorite::factory()->create([
             'user_id' => $owner->id,
             'book_id' => $book->id,

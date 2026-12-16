@@ -12,8 +12,6 @@ class NotificationController extends Controller
     /**
      * ログインユーザーの通知一覧を表示する
      *
-     * @param  Request  $request
-     * @return View
      *
      * @throws BindingResolutionException
      */
@@ -29,10 +27,6 @@ class NotificationController extends Controller
 
     /**
      * 指定した通知を既読にする
-     *
-     * @param  Request  $request
-     * @param  string  $id
-     * @return RedirectResponse
      */
     public function read(Request $request, string $id): RedirectResponse
     {
@@ -47,6 +41,6 @@ class NotificationController extends Controller
 
         return redirect()
             ->route('notifications.index')
-            ->with('success', '通知を既読にしました');
+            ->with('success', '通知を既読にしました。');
     }
 }
