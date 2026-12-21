@@ -22,6 +22,7 @@
             <file>app/Actions/Fortify/ResetUserPassword.php</file>
             <file>app/Actions/Fortify/UpdateUserPassword.php</file>
             <file>app/Actions/Fortify/UpdateUserProfileInformation.php</file>
+            <file>app/Notifications/ReadingPlanReminderNotification.php</file>
         </exclude>
     </source>
     <php>

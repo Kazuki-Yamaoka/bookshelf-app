@@ -21,15 +21,16 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-// 仮ルート（後で本実装に置き換え）
-Route::middleware('auth')->group(function () {
-    Route::get('/', [BookController::class, 'index'])->name('books.dashboard');
-    Route::get('/books', [BookController::class, 'index'])->name('books.index');
+// 公開ページ（認証不要）
+Route::get('/', [BookController::class, 'index'])->name('books.dashboard');
+Route::get('/books', [BookController::class, 'index'])->name('books.index');
+Route::get('/ranking', [RankingController::class, 'index'])->name('ranking.index');
 
+// 認証必須ページ・アクション（作成者／投稿者／所有者チェックは各 Policy で実施）
+Route::middleware('auth')->group(function () {
     Route::get('/books/create', [BookController::class, 'create'])->name('books.create');
     Route::post('/books', [BookController::class, 'store'])->name('books.store');
     Route::get('/books/isbn/{isbn}', [BookController::class, 'isbn'])->name('books.isbn');
-    Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');
     Route::get('/books/{book}/edit', [BookController::class, 'edit'])->name('books.edit');
     Route::put('/books/{book}', [BookController::class, 'update'])->name('books.update');
     Route::delete('/books/{book}', [BookController::class, 'destroy'])->name('books.destroy');
@@ -51,7 +52,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/books/{book}/favorites', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
 
-    Route::get('/ranking', [RankingController::class, 'index'])->name('ranking.index');
     Route::get('/reports', [ReadingReportController::class, 'index'])->name('reports.index');
 
     Route::get('/reading-plans', [ReadingPlanController::class, 'index'])->name('reading-plans.index');
@@ -65,3 +65,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
 });
+
+Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');

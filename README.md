@@ -1,4 +1,4 @@
-# アプリケーション名  
+# プロジェクト名  
 書籍レビューアプリ BookShelf  
 
 # 概要  
@@ -17,7 +17,11 @@
     通知・バッチ：　通知一覧、通知既読化、日次バッチ処理（期限切れ更新・リマインダー通知）  
     API：　書籍CRUD（一覧・詳細・作成・更新・削除、Sanctum認証・認可対応）  
 
-# 環境構築
+
+# ER図
+![ER図](ER.drawio.png)  
+
+# 環境構築手順
 Laravel環境構築  
 
 1. ```git clone git@github.com:Kazuki-Yamaoka/bookshelf-app.git```
@@ -74,22 +78,22 @@ sail artisan reading-plans:process-reminders
        メールアドレス：yamada@example.com  
        パスワード：password  
     2. 画面右上ヘッダーのベルアイコンから 通知一覧 を開きます  
-    3. 以下の3種類の通知（期限3日前・当日・期限超過3日経過）が表示されていればOKです  
+    3. 以下の3種類の通知（期限超過3日経過・当日・期限3日前）が表示されていればOKです  
 
-       読書計画リマインド — 期限まであと 3 日  
-       「吾輩は猫である」の期限まで残り 3 日です。引き続き読書を進めましょう。  
+       読書計画 — 期限超過 3 日経過  
+       「リーダブルコード」の期限から 3 日が経過しました。読了済みなら完了登録、続けるなら期限を変更してください。 
 
        読書計画 — 本日が期限  
        「人を動かす」は本日が期限です。読了済みなら完了登録を、もう少し必要なら期限を変更してください。 
 
-       読書計画 — 期限超過 3 日経過  
-       「リーダブルコード」の期限から 3 日が経過しました。読了済みなら完了登録、続けるなら期限を変更してください。 
+       読書計画リマインド — 期限まであと 3 日  
+       「吾輩は猫である」の期限まで残り 3 日です。引き続き読書を進めましょう。  
          
-       （※通知一覧では未読・既読に関わらず最新順に表示されます）  
+       （※通知一覧では未読・既読に関わらず通知された日付の最新順で表示されます）  
     4. テストを実行して結果を確認します  
 ```sail artisan test```
 
-# 使用技術（実行環境）
+# 使用技術
 - PHP: 8.5.13
 - Laravel: 10.50.3
 - Composer: 2.10.3
@@ -98,18 +102,18 @@ sail artisan reading-plans:process-reminders
 - Docker Compose: 5.5.0
 - npm: 12.0.2
 - Git: 2.53.0
-
-# ER図
-![ER図](ER.drawio.png)  
-
+  
+# 作成者
+山岡 一幾
+  
 # APIエンドポイント一覧
 - GET /api/v1/books - 書籍一覧取得
 - GET /api/v1/books/{books} - 書籍詳細取得
 - POST /api/v1/books - 書籍登録
 - PUT /api/v1/books/{books} - 書籍更新
 - DELETE /api/v1/books/{books} - 書籍削除
-
-# URL
+  
+# 開発環境URL
 - 会員登録画面: http://localhost/register
 - ログイン画面: http://localhost/login
 - 書籍一覧画面: http://localhost/books
@@ -122,5 +126,3 @@ sail artisan reading-plans:process-reminders
 - 通知一覧画面: http://localhost/notifications
 - Mysql : http://localhost:8080/
   
-# 作成者
-山岡 一幾

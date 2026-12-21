@@ -136,7 +136,7 @@ class BookTest extends TestCase
         $notFoundResponse = $this->getJson('/api/v1/books/999999');
         $notFoundResponse->assertStatus(404)
             ->assertJson([
-                'error' => '書籍情報が見つかりませんでした',
+                'error' => '書籍情報が見つかりませんでした。',
             ]);
     }
 

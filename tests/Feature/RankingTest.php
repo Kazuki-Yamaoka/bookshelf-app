@@ -13,6 +13,28 @@ class RankingTest extends TestCase
     use RefreshDatabase;
 
     /**
+     * 未認証ユーザー（ゲスト）でもランキング画面（公開ページ）にアクセスできる
+     */
+    public function test_guest_can_access_ranking_index(): void
+    {
+        $user = User::factory()->create();
+        $book = Book::factory()->create([
+            'title' => '公開ランキング書籍',
+            'user_id' => $user->id,
+        ]);
+
+        Review::factory()->create([
+            'user_id' => $user->id,
+            'book_id' => $book->id,
+            'rating' => 5,
+        ]);
+
+        $this->get(route('ranking.index'))
+            ->assertOk()
+            ->assertSee('公開ランキング書籍');
+    }
+
+    /**
      * ランキング画面でレビュー平均評価TOP10が降順表示され、レビューがない書籍は表示されない
      */
     public function test_ranking_displays_top_10_books_by_average_rating_desc_and_excludes_unreviewed_books(): void

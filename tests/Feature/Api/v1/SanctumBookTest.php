@@ -130,14 +130,14 @@ class SanctumBookTest extends TestCase
             'genres' => [$genre->id],
         ])->assertStatus(403)
             ->assertJson([
-                'error' => 'この操作を実行する権限がありません',
+                'error' => 'この操作を実行する権限がありません。',
             ]);
 
         // 他ユーザーによる削除試行は403
         $this->deleteJson("/api/v1/books/{$book->id}")
             ->assertStatus(403)
             ->assertJson([
-                'error' => 'この操作を実行する権限がありません',
+                'error' => 'この操作を実行する権限がありません。',
             ]);
 
         // 元の書籍レコードが残っていることの確認

@@ -16,12 +16,17 @@ class BookTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * 未認証ユーザーは書籍一覧画面にアクセスできず、ログイン画面へリダイレクトされる
+     * 未認証ユーザー（ゲスト）でも書籍一覧画面（公開ページ）にアクセスできる
      */
-    public function test_guest_cannot_access_books_index(): void
+    public function test_guest_can_access_books_index(): void
     {
+        Book::factory()->count(3)->create();
+
         $this->get(route('books.dashboard'))
-            ->assertRedirect(route('login'));
+            ->assertOk();
+
+        $this->get(route('books.index'))
+            ->assertOk();
     }
 
     /**
@@ -41,14 +46,17 @@ class BookTest extends TestCase
     }
 
     /**
-     * 未認証ユーザーは書籍詳細画面にアクセスできず、ログイン画面へリダイレクトされる
+     * 未認証ユーザー（ゲスト）でも書籍詳細画面（公開ページ）にアクセスできる
      */
-    public function test_guest_cannot_access_book_show(): void
+    public function test_guest_can_access_book_show(): void
     {
-        $book = Book::factory()->create();
+        $book = Book::factory()->create([
+            'title' => '公開詳細テスト書籍',
+        ]);
 
         $this->get(route('books.show', $book))
-            ->assertRedirect(route('login'));
+            ->assertOk()
+            ->assertSee($book->title);
     }
 
     /**
@@ -99,10 +107,7 @@ class BookTest extends TestCase
      */
     public function test_book_show_returns_404_for_non_existent_id(): void
     {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->get('/books/999999')
+        $this->get('/books/999999')
             ->assertNotFound();
     }
 
@@ -206,7 +211,7 @@ class BookTest extends TestCase
     }
 
     /**
-     *例外発生時に登録失敗フラッシュメッセージが表示され入力値が保持される
+     * 例外発生時に登録失敗フラッシュメッセージが表示され入力値が保持される
      */
     public function test_book_store_shows_error_flash_and_keeps_input_on_exception(): void
     {
@@ -237,7 +242,7 @@ class BookTest extends TestCase
     }
 
     /**
-     *未認証ユーザーは編集画面アクセス時にログイン画面へリダイレクトされる
+     * 未認証ユーザーは編集画面アクセス時にログイン画面へリダイレクトされる
      */
     public function test_guest_cannot_access_book_edit(): void
     {
@@ -249,7 +254,7 @@ class BookTest extends TestCase
     }
 
     /**
-     *作成者以外のユーザーが他人の書籍を編集・更新しようとした場合、ポリシーにより拒否される
+     * 作成者以外のユーザーが他人の書籍を編集・更新しようとした場合、ポリシーにより拒否される
      */
     public function test_non_owner_cannot_edit_or_update_others_book(): void
     {
@@ -276,7 +281,7 @@ class BookTest extends TestCase
     }
 
     /**
-     *作成者以外のユーザーが他人の書籍を削除しようとした場合、ポリシーにより拒否される
+     * 作成者以外のユーザーが他人の書籍を削除しようとした場合、ポリシーにより拒否される
      */
     public function test_non_owner_cannot_delete_others_book(): void
     {
@@ -340,7 +345,7 @@ class BookTest extends TestCase
     }
 
     /**
-     *更新時にバリデーションエラーが発生した場合、エラーメッセージが表示され入力値が保持される
+     * 更新時にバリデーションエラーが発生した場合、エラーメッセージが表示され入力値が保持される
      */
     public function test_book_update_fails_with_validation_errors_and_keeps_input(): void
     {
@@ -367,7 +372,7 @@ class BookTest extends TestCase
     }
 
     /**
-     *作成者本人が書籍を削除すると削除され、関連レビュー・お気に入り・中間データも適切に処理される
+     * 作成者本人が書籍を削除すると削除され、関連レビュー・お気に入り・中間データも適切に処理される
      */
     public function test_owner_can_delete_book_and_related_records_are_handled(): void
     {
