@@ -66,7 +66,7 @@ class ReviewLikeTest extends TestCase
             'user_id' => $author->id,
             'book_id' => $book->id,
         ]);
-        $like = ReviewLike::create([
+        $like = Reviewlike::create([
             'user_id' => $user->id,
             'review_id' => $review->id,
         ]);
@@ -98,7 +98,7 @@ class ReviewLikeTest extends TestCase
         ]);
 
         // Act: create() でfillable項目を一括代入して保存
-        $like = ReviewLike::create([
+        $like = Reviewlike::create([
             'user_id' => $user->id,
             'review_id' => $review->id,
         ]);

@@ -37,7 +37,7 @@ class UpdateBookRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:255'],
             'image_url' => ['nullable', 'url', 'max:255'],
             'genres' => ['required', 'array', 'min:1'],
-            'genres.*' => ['integer'],
+            'genres.*' => ['integer', 'exists:genres,id'],
         ];
     }
 
@@ -55,7 +55,6 @@ class UpdateBookRequest extends FormRequest
             'isbn.regex' => 'ISBNは13桁の数字で入力してください。',
             'isbn.unique' => 'このISBNはすでに登録されています。',
             'published_date.date' => '出版日は正しい日付形式で入力してください。',
-            'description.max' => '説明は255文字以内で入力してください。',
             'image_url.url' => '画像URLは正しいURL形式で入力してください。',
             'image_url.max' => '画像URLは255文字以内で入力してください。',
             'genres.required' => 'ジャンルを1つ以上選択してください。',

@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class BookController extends Controller
@@ -147,7 +146,7 @@ class BookController extends Controller
             ], 422);
         }
 
-        $cacheKey = 'google_books:isbn:' . $normalizedIsbn;
+        $cacheKey = 'google_books:isbn:'.$normalizedIsbn;
 
         $cachedBook = Cache::get($cacheKey);
         if (is_array($cachedBook)) {
@@ -155,7 +154,7 @@ class BookController extends Controller
         }
 
         $query = [
-            'q' => 'isbn:' . $normalizedIsbn,
+            'q' => 'isbn:'.$normalizedIsbn,
         ];
 
         $apiKey = config('services.google_books.key');
@@ -200,7 +199,7 @@ class BookController extends Controller
         $imageLinks = $firstItem['imageLinks'] ?? [];
         $imageUrl = $imageLinks['thumbnail'] ?? $imageLinks['smallThumbnail'] ?? null;
         if (is_string($imageUrl) && str_starts_with($imageUrl, 'http://')) {
-            $imageUrl = 'https://' . substr($imageUrl, 7);
+            $imageUrl = 'https://'.substr($imageUrl, 7);
         }
 
         $bookData = [

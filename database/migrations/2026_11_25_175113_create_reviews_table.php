@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('book_id')->constrained()->cascadeOnDelete();
             $table->tinyInteger('rating');
-            $table->text('comment')->nullable();
+            $table->text('comment');
             $table->timestamps();
         });
     }

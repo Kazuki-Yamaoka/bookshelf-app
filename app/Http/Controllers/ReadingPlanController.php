@@ -40,8 +40,7 @@ class ReadingPlanController extends Controller
             ->when($validStatus !== null, function ($query) use ($validStatus): void {
                 $query->where('status', $validStatus->value);
             })
-            ->orderBy('target_date')
-            ->orderByDesc('id')
+            ->latest()
             ->get();
 
         return view('reading-plans.index', compact('readingPlans', 'currentStatus'));

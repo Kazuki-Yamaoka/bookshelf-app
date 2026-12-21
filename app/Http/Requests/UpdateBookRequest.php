@@ -30,7 +30,7 @@ class UpdateBookRequest extends FormRequest
                 Rule::unique('books', 'isbn')->ignore($this->route('book')),
             ],
             'published_date' => ['required', 'date'],
-            'description' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
             'image_url' => ['nullable', 'url', 'max:255'],
             'genres' => ['required', 'array', 'min:1'],
             'genres.*' => ['integer', 'exists:genres,id'],
@@ -55,8 +55,6 @@ class UpdateBookRequest extends FormRequest
 
             'published_date.required' => '出版日を入力してください。',
             'published_date.date' => '出版日は正しい日付形式で入力してください。',
-
-            'description.max' => '説明は255文字以内で入力してください。',
 
             'image_url.url' => '画像URLは正しいURL形式で入力してください。',
             'image_url.max' => '画像URLは255文字以内で入力してください。',

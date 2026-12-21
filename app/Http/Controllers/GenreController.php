@@ -23,7 +23,7 @@ class GenreController extends Controller
     {
         $genres = Genre::query()
             ->withCount('books')
-            ->orderBy('name')
+            ->orderBy('id')
             ->get();
 
         return view('genres.index', compact('genres'));

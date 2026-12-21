@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Book;
-use App\Models\Favorite;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -25,23 +24,7 @@ class FavoriteSeeder extends Seeder
             $takeCount = min($books->count(), fake()->numberBetween(3, 5));
             $favoriteBookIds = $books->random($takeCount)->pluck('id')->all();
 
-            foreach ($favoriteBookIds as $bookId) {
-                $attributes = Favorite::factory()->make([
-                    'user_id' => $user->id,
-                    'book_id' => $bookId,
-                ])->getAttributes();
-
-                // Factoryのmake()にtimestampsが含まれる場合は必要に応じて除外
-                unset($attributes['created_at'], $attributes['updated_at']);
-
-                Favorite::firstOrCreate(
-                    [
-                        'user_id' => $user->id,
-                        'book_id' => $bookId,
-                    ],
-                    $attributes
-                );
-            }
+            $user->favoriteBooks()->syncWithoutDetaching($favoriteBookIds);
         }
     }
 }

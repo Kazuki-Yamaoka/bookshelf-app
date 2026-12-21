@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Review;
-use App\Models\ReviewLike;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -32,17 +31,7 @@ class ReviewLikeSeeder extends Seeder
 
             $likedUserIds = $eligibleUsers->random($likeCount)->pluck('id')->all();
 
-            foreach ($likedUserIds as $userId) {
-                $attributes = ReviewLike::factory()->make([
-                    'user_id' => $userId,
-                    'review_id' => $review->id,
-                ])->getAttributes();
-
-                ReviewLike::firstOrCreate(
-                    ['user_id' => $userId, 'review_id' => $review->id],
-                    $attributes
-                );
-            }
+            $review->likedUsers()->syncWithoutDetaching($likedUserIds);
         }
     }
 }

@@ -32,7 +32,7 @@ class Handler extends ExceptionHandler
         $this->renderable(function (ModelNotFoundException|NotFoundHttpException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json([
-                    'error' => '書籍情報が見つかりませんでした',
+                    'error' => '書籍情報が見つかりませんでした。',
                 ], 404);
             }
 
@@ -63,7 +63,7 @@ class Handler extends ExceptionHandler
         $this->renderable(function (AuthorizationException|AccessDeniedHttpException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json([
-                    'error' => 'この操作を実行する権限がありません',
+                    'error' => 'この操作を実行する権限がありません。',
                 ], 403);
             }
 

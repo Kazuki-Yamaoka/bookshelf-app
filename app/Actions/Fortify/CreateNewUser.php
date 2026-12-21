@@ -34,16 +34,16 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ], [
             // バリデーションエラーメッセージ
-            'name.required' => 'お名前を入力してください',
-            'name.max' => 'お名前は255文字以内で入力してください',
+            'name.required' => 'お名前を入力してください。',
+            'name.max' => 'お名前は255文字以内で入力してください。',
 
-            'email.required' => 'メールアドレスを入力してください',
-            'email.email' => 'メールアドレスはメール形式で入力してください',
-            'email.max' => 'メールアドレスは255文字以内で入力してください',
-            'email.unique' => 'このメールアドレスはすでに登録されています',
+            'email.required' => 'メールアドレスを入力してください。',
+            'email.email' => 'メールアドレスはメール形式で入力してください。',
+            'email.max' => 'メールアドレスは255文字以内で入力してください。',
+            'email.unique' => 'このメールアドレスはすでに登録されています。',
 
-            'password.required' => 'パスワードを入力してください',
-            'password.confirmed' => 'パスワードと一致しません',
+            'password.required' => 'パスワードを入力してください。',
+            'password.confirmed' => 'パスワードと一致しません。',
         ])->validate();
 
         return User::create([
